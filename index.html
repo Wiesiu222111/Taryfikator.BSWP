@@ -352,7 +352,6 @@
 </head>
 <body>
 
-    <!-- PANEL BOCZNY -->
     <div class="sidebar">
         <div class="sidebar-header">
             <h1>🛡️ SYSTEM OPERACYJNY BSWP</h1>
@@ -367,7 +366,6 @@
         </ul>
     </div>
 
-    <!-- PANEL KALKULATORA -->
     <div class="calculator-widget">
         <div class="widget-title">⚙️ SYSTEM WERYFIKACJI I GENERATOR</div>
         
@@ -397,10 +395,8 @@
         </div>
     </div>
 
-    <!-- GŁÓWNA TREŚĆ SYSTEMU -->
     <div class="main-content">
 
-        <!-- WPROWADZENIE -->
         <div id="wprowadzenie" class="section-panel active">
             <h2>📋 Wprowadzenie i Prawa Operacyjne BSWP</h2>
             <p class="section-desc">Uprawnienia kontrolne pionu dyscyplinarnego na podstawie przepisów resortowych MSWiA.</p>
@@ -427,7 +423,7 @@
 
             <div class="card procedural">
                 <div class="card-header">
-                    <div class="card-title">Art. 21 Ustawy o Policji – Zawieszenie w czynnościach służbowych</div>
+                    <div class="card-title">Art. 39 Ustawy o Policji – Zawieszenie w czynnościach służbowych</div>
                     <span class="badge badge-yellow">DYSCYPLINARNE</span>
                 </div>
                 <div class="card-body">
@@ -456,7 +452,6 @@
             </div>
         </div>
 
-        <!-- PROCEDURY KPK -->
         <div id="procedury-kpk" class="section-panel">
             <h2>⚖️ Kodeks Postępowania Karnego (KPK)</h2>
             <p class="section-desc">Prawne i fizyczne procedury zabezpieczające realizowane przez BSWP podczas czynności (Środki zapobiegawcze).</p>
@@ -483,7 +478,6 @@
             </div>
         </div>
 
-        <!-- PRZESTĘPSTWA PRZECIWKO ŻYCIU I ZDROWIU -->
         <div id="zycie-i-zdrowie" class="section-panel">
             <h2>👤 Przestępstwa przeciwko życiu i zdrowiu</h2>
             <p class="section-desc">Czynności związane z bezprawnym, drastycznym lub brawurowym użyciem broni palnej oraz siły fizycznej.</p>
@@ -519,7 +513,6 @@
                 </div>
             </div>
 
-            <!-- DODANO: Uszczerbek na zdrowiu -->
             <div class="card clickable-law" data-art="Art. 156/157 KK" data-penalty="35" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 156 i 157 §1 KK – Uszczerbek na zdrowiu</span></div>
@@ -530,9 +523,9 @@
                 </div>
             </div>
 
-            <div class="card clickable-law" data-art="Art. 263 §2 KK" data-penalty="40" onclick="toggleCard(this)">
+            <div class="card clickable-law" data-art="Art. 263 §3 i §4 KK" data-penalty="40" onclick="toggleCard(this)">
                 <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 263 §2 KK – Nielegalne przekazywanie uzbrojenia</span></div>
+                    <div class="card-title"><div class="select-indicator"></div><span>Art. 263 §3 i §4 KK – Nielegalne przekazywanie i utrata uzbrojenia</span></div>
                     <span class="badge badge-red">40 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
@@ -541,7 +534,6 @@
             </div>
         </div>
 
-        <!-- NADUŻYCIA WŁADZY I KORUPCJA -->
         <div id="naduzycia-i-korupcja" class="section-panel">
             <h2>💼 Nadużycia Władzy i Korupcja</h2>
             <p class="section-desc">Łamanie praw obywatelskich poprzez bezprawne używanie systemów lub przyjmowanie korzyści finansowych.</p>
@@ -567,7 +559,6 @@
                 </div>
             </div>
 
-            <!-- DODANO: Łapownictwo czynne -->
             <div class="card clickable-law" data-art="Art. 229 KK" data-penalty="35" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 229 KK – Łapownictwo czynne</span></div>
@@ -588,7 +579,6 @@
                 </div>
             </div>
 
-            <!-- DODANO: Znęcanie się nad zatrzymanym -->
             <div class="card clickable-law" data-art="Art. 247 KK" data-penalty="40" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 247 KK – Znęcanie się nad osobą pozbawioną wolności</span></div>
@@ -599,7 +589,6 @@
                 </div>
             </div>
 
-            <!-- DODANO: Oszustwo -->
             <div class="card clickable-law" data-art="Art. 286 KK" data-penalty="30" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 286 KK – Oszustwo i wyłudzenie</span></div>
@@ -620,10 +609,9 @@
                 </div>
             </div>
 
-            <!-- DODANO: Szkoda w obrocie -->
-            <div class="card clickable-law" data-art="Art. 296 KK" data-penalty="25" onclick="toggleCard(this)">
+            <div class="card clickable-law" data-art="Art. 288 §1 KK" data-penalty="25" onclick="toggleCard(this)">
                 <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 296 KK – Szkoda majątkowa w mieniu służbowym</span></div>
+                    <div class="card-title"><div class="select-indicator"></div><span>Art. 288 §1 KK – Zniszczenie lub uszkodzenie mienia służbowego</span></div>
                     <span class="badge badge-yellow">25 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
@@ -632,7 +620,6 @@
             </div>
         </div>
 
-        <!-- FAŁSZYWE OSKARŻENIA I SZKODA FORMACJI -->
         <div id="falsze-i-szkoda" class="section-panel">
             <h2>📁 Fałszywe Oskarżenia i Szkoda Formacji</h2>
             <p class="section-desc">Działania kłamliwe, sabotaż dokumentacji oraz wycieki danych operacyjnych.</p>
@@ -648,7 +635,6 @@
                 </div>
             </div>
 
-            <!-- DODANO: Poświadczenie nieprawdy -->
             <div class="card clickable-law" data-art="Art. 271 KK" data-penalty="30" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 271 KK – Poświadczenie nieprawdy w dokumentach</span></div>
@@ -680,11 +666,20 @@
             </div>
         </div>
 
-        <!-- DZIAŁANIA PRZECIWKO BSWP -->
         <div id="przeciwko-bswp" class="section-panel">
             <h2>🚨 Działania przeciwko Funkcjonariuszom BSWP</h2>
             <p class="section-desc">Ataki fizyczne, zbrojne oraz aktywne unikanie kontroli dyscyplinarnych.</p>
             <div class="section-divider"></div>
+
+            <div class="card clickable-law" data-art="Art. 226 §1 KK" data-penalty="20" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-title"><div class="select-indicator"></div><span>Art. 226 §1 KK – Znieważenie funkcjonariusza BSWP</span></div>
+                    <span class="badge badge-yellow">20 MIESIĘCY</span>
+                </div>
+                <div class="card-body">
+                    <p class="def"><strong>Definicja:</strong> Znieważenie, wyzywanie, obrażanie lub wulgarne odnoszenie się do pełniącego służbę inspektora BSWP podczas lub w związku z wykonywaniem przez niego obowiązków służbowych.</p>
+                </div>
+            </div>
 
             <div class="card clickable-law" data-art="Art. 222 §1 KK" data-penalty="25" onclick="toggleCard(this)">
                 <div class="card-header">
@@ -706,9 +701,9 @@
                 </div>
             </div>
 
-            <div class="card clickable-law" data-art="Art. 231a KK" data-penalty="25" onclick="toggleCard(this)">
+            <div class="card clickable-law" data-art="Art. 178b KK" data-penalty="25" onclick="toggleCard(this)">
                 <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 231a KK – Ucieczka przed kontrolą dyscyplinarną</span></div>
+                    <div class="card-title"><div class="select-indicator"></div><span>Art. 178b KK – Niezatrzymanie się do kontroli drogowej / Ucieczka</span></div>
                     <span class="badge badge-yellow">25 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
@@ -719,7 +714,6 @@
 
     </div>
 
-    <!-- SKRYPT LOGICZNY -->
     <script>
         function switchSection(sectionId, event) {
             const panels = document.querySelectorAll('.section-panel');
