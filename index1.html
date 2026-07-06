@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BSWP AI</title>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; margin: 0; padding: 20px; }
+        #ai-panel { background-color: #0f172a; padding: 20px; border-radius: 8px; border: 1px solid #334155; max-width: 800px; margin: 0 auto; }
+        .label-group { margin-bottom: 15px; }
+        .main-label { color: #f8fafc; font-size: 14px; font-weight: 600; display: block; margin-bottom: 2px; }
+        .example-text { color: #94a3b8; font-size: 12px; margin-bottom: 8px; }
+        textarea { 
+            width: 100%; height: 120px; background: #1e293b; color: white; padding: 15px; 
+            border: 1px solid #334155; border-radius: 8px; box-sizing: border-box; outline: none;
+        }
+        button { 
+            width: 100%; background-color: #3b82f6; color: white; border: none; padding: 14px; 
+            border-radius: 6px; font-weight: 700; cursor: pointer; margin-top: 10px;
+        }
+        button:hover { background-color: #2563eb; }
+        #ai-output { 
+            margin-top: 24px; padding: 20px; background: #0a0f1d; border: 1px solid #334155; 
+            border-radius: 8px; color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 14px; 
+            line-height: 1.8; white-space: pre-wrap; min-height: 400px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="ai-panel">
+    <h2 style="margin-top: 0; font-size: 18px; color: #f8fafc;">System BSWP</h2>
+    
+    <div class="label-group">
+        <label class="main-label">Opisz interwencję</label>
+        <div class="example-text">np. sierżant sztabowy przyjął łapówkę</div>
+        <textarea id="ai-input"></textarea>
+    </div>
+    
+    <button id="ai-btn" onclick="generateAIReport()">Generuj raport</button>
+    
+    <div id="ai-output">Raport zostanie wygenerowany tutaj...</div>
+</div>
+
+<script>
+    async function generateAIReport() {
+        const input = document.getElementById('ai-input').value;
+        const output = document.getElementById('ai-output');
+        const btn = document.getElementById('ai-btn');
+        const today = "06.07.2026";
+
+        if(!input) {
+            output.innerText = "Błąd: Pole opisu nie może być puste.";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Trwa generowanie...";
+        output.innerText = "Trwa analiza zgłoszenia...";
+
+        const prompt = `Jesteś funkcjonariuszem BSWP. Napisz profesjonalny, szczegółowy raport dyscyplinarny na podstawie opisu: "${input}". 
+        
+Użyj surowego, urzędowego stylu. Raport musi być sformatowany w następujący sposób:
+
+BIURO SPRAW WEWNĘTRZNYCH POLICJI
+Komenda Główna Policji
+Wydział Kontroli i Dyscypliny
+Warszawa, dnia ${today}
+
+Sygnatura: BSWP/2026/R
+
+### RAPORT DYSCYPLINARNY
+
+W toku przeprowadzonych czynności wyjaśniających oraz na podstawie analizy zgromadzonego materiału dowodowego dotyczącego incydentu "${input}", Biuro Spraw Wewnętrznych Policji stwierdziło następujące uchybienia:
+
+1. **Niedopełnienie obowiązków służbowych:** Funkcjonariusz dopuścił się rażącego zaniechania procedur przewidzianych w ustawie o Policji oraz wewnętrznych regulaminach jednostki.
+2. **Naruszenie godności zawodu:** Postępowanie wyczerpuje znamiona czynu godzącego w dobre imię służby mundurowej oraz podważa zaufanie społeczne do organów ścigania.
+3. **Niezachowanie należytej staranności i profesjonalizmu:** Stwierdzono brak adekwatnej reakcji na zaistniałą sytuację, co w konsekwencji doprowadziło do eskalacji negatywnych skutków zdarzenia.
+
+**II. KARY I SANKCJE**
+
+W obliczu powyższych ustaleń, uwzględniając wysoki stopień szkodliwości czynu dla wizerunku formacji oraz rażący charakter zaniedbań, na podstawie art. 134 ustawy o Policji, wnioskuje się o nałożenie następującej kary dyscyplinarnej:
+
+1. **Nagana:** Orzeczenie kary nagany, oznaczającej wytknięcie ukaranemu funkcjonariuszowi niewłaściwego postępowania. Kara ta skutkuje uniemożliwieniem mianowania na wyższy stopień policyjny oraz otrzymania dodatku motywacyjnego przez okres 12 miesięcy.
+2. **Ostrzeżenie o niepełnej przydatności do służby na zajmowanym stanowisku:** Z uwagi na brak profesjonalizmu w sytuacjach kryzysowych, nakłada się obowiązek ponownego przeszkolenia z zakresu procedur interwencyjnych oraz etyki zawodowej.
+
+Funkcjonariusz BSWP:
+Wydział Kontroli i Dyscypliny KGP`;
+
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+            
+            const data = await response.json();
+            if (data.candidates && data.candidates[0].content) {
+                output.innerText = data.candidates[0].content.parts[0].text;
+            } else {
+                output.innerText = "Błąd: Nie udało się wygenerować raportu.";
+            }
+        } catch (e) {
+            output.innerText = "Błąd: Sprawdź połączenie z API.";
+        } finally {
+            btn.innerText = "Generuj raport";
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
