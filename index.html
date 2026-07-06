@@ -97,7 +97,7 @@
             padding: 40px;
             overflow-y: auto;
             position: relative;
-            padding-right: 440px;
+            padding-right: 440px; /* Miejsce na kalkulator */
         }
 
         .section-panel {
@@ -106,6 +106,12 @@
 
         .section-panel.active {
             display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         h2 {
@@ -238,11 +244,13 @@
         }
 
         .widget-label {
+            display: block;
             font-size: 11px;
             color: var(--text-muted);
             text-transform: uppercase;
             font-weight: 700;
             margin-bottom: 6px;
+            cursor: pointer;
         }
 
         .widget-input, .widget-select {
@@ -285,7 +293,7 @@
             min-height: 60px;
             font-family: monospace;
             font-size: 12px;
-            word-break: break-word; /* Poprawione łamanie słów */
+            overflow-wrap: anywhere; /* Poprawione łamanie słów */
             color: #e2e8f0;
             line-height: 1.4;
             white-space: pre-wrap; /* Poprawne zachowanie nowych linii */
@@ -328,6 +336,66 @@
             border-radius: 6px;
             margin-bottom: 10px;
             font-size: 13.5px;
+        }
+
+        /* STYLE AI ASSISTANT */
+        .ai-container {
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .ai-textarea {
+            width: 100%;
+            height: 100px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            color: var(--text-main);
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        
+        .ai-textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn-ai-generate {
+            background-color: var(--accent-blue);
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 24px;
+        }
+
+        .btn-ai-generate:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .ai-output-box {
+            width: 100%;
+            min-height: 150px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            margin-bottom: 16px;
+            overflow-wrap: anywhere;
         }
 
         /* DODATEK RESPONSYWNY DLA TELEFONÓW I TABLETÓW */
@@ -382,6 +450,7 @@
             <li><a href="#" onclick="switchSection('naduzycia-i-korupcja', event)">💼 Nadużycia Władzy i Korupcja</a></li>
             <li><a href="#" onclick="switchSection('falsze-i-szkoda', event)">📁 Fałszywe Oskarżenia i Szkoda Formacji</a></li>
             <li><a href="#" onclick="switchSection('przeciwko-bswp', event)">🚨 Działania przeciwko BSWP</a></li>
+            <li><a href="#" onclick="switchSection('asystent-ai', event)">🤖 Asystent AI BSWP</a></li>
         </ul>
     </div>
 
@@ -389,22 +458,22 @@
         <div class="widget-title">⚙️ SYSTEM WERYFIKACJI I GENERATOR</div>
         
         <div class="widget-row">
-            <div class="widget-label">👤 Imię i Nazwisko Funkcjonariusza BSWP:</div>
+            <label class="widget-label" for="input-bswp">👤 Imię i Nazwisko Funkcjonariusza BSWP:</label>
             <input type="text" id="input-bswp" class="widget-input" placeholder="np. podinsp. Adam Nowak" oninput="calculate()">
         </div>
 
         <div class="widget-row">
-            <div class="widget-label">🚔 Dane Zatrzymanego Funkcjonariusza:</div>
+            <label class="widget-label" for="input-policeman">🚔 Dane Zatrzymanego Funkcjonariusza:</label>
             <input type="text" id="input-policeman" class="widget-input" placeholder="np. sierż. Jan Kowalski" oninput="calculate()">
         </div>
 
         <div class="widget-row">
-            <div class="widget-label">🔗 Materiał dowodowy (Linki):</div>
+            <label class="widget-label" for="input-evidence">🔗 Materiał dowodowy (Linki):</label>
             <input type="text" id="input-evidence" class="widget-input" placeholder="np. nagranie z kamer nasobnych" oninput="calculate()">
         </div>
 
         <div class="widget-row">
-            <div class="widget-label">⚖️ Środki dyscyplinarne:</div>
+            <label class="widget-label" for="select-suspension">⚖️ Środki dyscyplinarne:</label>
             <select id="select-suspension" class="widget-select" onchange="calculate()">
                 <option value="">-- Brak zawieszenia --</option>
                 <option value="Zawieszenie na 48 godzin">Zawieszenie na 48 godzin</option>
@@ -433,13 +502,30 @@
         </div>
 
         <div class="btn-group">
-            <button class="btn btn-copy" onclick="copyToClipboard()">💾 Kopiuj raport</button>
+            <button class="btn btn-copy" onclick="copyToClipboard('total-reason')">💾 Kopiuj raport</button>
             <button class="btn btn-clear" onclick="clearAll()">🧹 Wyczyść</button>
         </div>
     </div>
 
     <div class="main-content">
 
+        <!-- ASYSTENT AI -->
+        <div id="asystent-ai" class="section-panel">
+            <h2>🤖 Asystent AI BSWP</h2>
+            <p class="section-desc">Wpisz krótki opis zdarzenia, a AI przygotuje w pełni profesjonalny raport ze zdarzenia na podstawie Twoich informacji.</p>
+            
+            <div class="ai-container">
+                <textarea id="ai-input" class="ai-textarea" placeholder="Opisz krótko co zrobił funkcjonariusz... (np. sierżant sztabowy został zatrzymany za przyjęcie łapówki od kierowcy porsche)"></textarea>
+                
+                <button class="btn-ai-generate" onclick="generateAIReport()">GENERUJ RAPORT</button>
+                
+                <div id="ai-output" class="ai-output-box">Czekam na opis...</div>
+                
+                <button class="btn btn-copy" style="width: auto; padding: 10px 20px;" onclick="copyToClipboard('ai-output')">KOPIUJ RAPORT AI</button>
+            </div>
+        </div>
+
+        <!-- WPROWADZENIE -->
         <div id="wprowadzenie" class="section-panel active">
             <h2>📋 Wprowadzenie i Prawa Operacyjne BSWP</h2>
             <p class="section-desc">Uprawnienia kontrolne pionu dyscyplinarnego na podstawie przepisów resortowych MSWiA.</p>
@@ -447,7 +533,7 @@
             <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--accent-blue);">Uprawnienia Kontrolne Inspektorów BSWP</h3>
             <ul class="info-list">
                 <li><strong>Kontrola dynamiczna:</strong> Nakaz wyłączenia silnika pojazdu służbowego, zjechania w bezpieczne miejsce i poddania się weryfikacji tożsamości.</li>
-                <li><strong>Weryfikacja rejestratorów:</strong> Obowiązek natychmiastowego przekazania zabezpieczonych nagrań wideo (z kamer nasobnych lub wideorejestratora) na żądanie Biura.</li>
+                <li><strong>Weryfikacja rejestratorów:</strong> Obowiązek natychmiastowego przekazania zabezpieczonych nagrań wideo na żądanie Biura.</li>
                 <li><strong>Odsunięcie od czynności służbowych:</strong> Nakaz natychmiastowego zakończenia pełnienia służby i zdania wyposażenia.</li>
             </ul>
 
@@ -456,74 +542,46 @@
 
             <div class="card procedural">
                 <div class="card-header">
-                    <div class="card-title">Art. 5b Ustawy o Policji – Jurysdykcja Biura Spraw Wewnętrznych</div>
+                    <div class="card-title">Art. 5b Ustawy o Policji – Jurysdykcja Biura</div>
                     <span class="badge badge-blue">USTAWA</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Przepis nadający BSWP wyłączną właściwość i prawo nadzoru nad podległymi pionami. Posiadany stopień służbowy nie zwalnia z obowiązku bezwzględnego wykonywania poleceń inspektorów.</p>
+                    <p class="def">Przepis nadający BSWP wyłączną właściwość i prawo nadzoru. Posiadany stopień służbowy nie zwalnia z obowiązku bezwzględnego wykonywania poleceń inspektorów.</p>
                 </div>
             </div>
 
             <div class="card procedural">
                 <div class="card-header">
-                    <div class="card-title">Art. 39 Ustawy o Policji – Zawieszenie w czynnościach służbowych</div>
-                    <span class="badge badge-yellow">DYSCYPLINARNE</span>
+                    <div class="card-title">Art. 41 Ustawy o Policji – Wydalenie ze służby</div>
+                    <span class="badge badge-red">DYSCYPLINARNE</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Odsunięcie podejrzanego od wykonywania jakichkolwiek zadań służbowych i całkowity zakaz używania uprawnień policyjnych do czasu wyjaśnienia sprawy.</p>
-                </div>
-            </div>
-
-            <div class="card procedural">
-                <div class="card-header">
-                    <div class="card-title">Art. 132a Ustawy o Policji – Odpowiedzialność dyscyplinarna</div>
-                    <span class="badge badge-yellow">DYSCYPLINARNE</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Odpowiedzialność za naruszenie dyscypliny, zaniechanie działań, rażące niedopełnienie procedur lub naruszenie godności munduru.</p>
-                </div>
-            </div>
-
-            <div class="card procedural">
-                <div class="card-header">
-                    <div class="card-title">Art. 135 Ustawy o Policji – Zakaz utrudniania czynności kontrolnych</div>
-                    <span class="badge badge-yellow">DYSCYPLINARNE</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Całkowity zakaz celowego opóźniania kontroli resortowej, odmawiania opuszczenia pojazdu bądź prób ukrycia wyposażenia przed rewizją.</p>
+                    <p class="def">Obligatoryjne zwolnienie policjanta ze służby w przypadku skazania prawomocnym wyrokiem sądu za przestępstwo umyślne lub przestępstwo skarbowe umyślne (Tzw. Wilczy bilet).</p>
                 </div>
             </div>
         </div>
 
+        <!-- KPK -->
         <div id="procedury-kpk" class="section-panel">
             <h2>⚖️ Kodeks Postępowania Karnego (KPK)</h2>
-            <p class="section-desc">Prawne i fizyczne procedury zabezpieczające realizowane przez BSWP podczas czynności (Środki zapobiegawcze).</p>
+            <p class="section-desc">Prawne i fizyczne procedury zabezpieczające realizowane przez BSWP podczas czynności.</p>
             <div class="section-divider"></div>
 
             <div class="card procedural">
                 <div class="card-header">
-                    <div class="card-title">Art. 244 §1 KPK – Zatrzymanie procesowe funkcjonariusza</div>
+                    <div class="card-title">Art. 244 §1 KPK – Zatrzymanie procesowe</div>
                     <span class="badge badge-blue">PROCEDURA</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Przymusowe pozbawienie wolności (zastosowanie kajdanek) podejrzanego w celu niezwłocznego doprowadzenia go do jednostki policji.</p>
-                </div>
-            </div>
-
-            <div class="card procedural">
-                <div class="card-header">
-                    <div class="card-title">Art. 219 §1 KPK – Przeszukanie osoby oraz mienia służbowego</div>
-                    <span class="badge badge-blue">PROCEDURA</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Kontrola osobista oraz szczegółowa rewizja przydzielonego wyposażenia i powierzonego pojazdu służbowego.</p>
+                    <p class="def">Przymusowe pozbawienie wolności podejrzanego w celu niezwłocznego doprowadzenia go do jednostki policji.</p>
                 </div>
             </div>
         </div>
 
+        <!-- ZYCIE I ZDROWIE -->
         <div id="zycie-i-zdrowie" class="section-panel">
             <h2>👤 Przestępstwa przeciwko życiu i zdrowiu</h2>
-            <p class="section-desc">Czynności związane z bezprawnym, drastycznym lub brawurowym użyciem broni palnej oraz siły fizycznej.</p>
+            <p class="section-desc">Czynności związane z bezprawnym, drastycznym lub brawurowym użyciem broni palnej oraz siły.</p>
             <div class="section-divider"></div>
 
             <div class="card clickable-law" data-art="Art. 148 §1 KK" data-penalty="55" onclick="toggleCard(this)">
@@ -532,51 +590,22 @@
                     <span class="badge badge-red">55 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Świadome, bezprawne i całkowicie nieuzasadnione pozbawienie życia innej osoby przy użyciu broni palnej lub innych narzędzi.</p>
+                    <p class="def">Świadome, bezprawne i całkowicie nieuzasadnione pozbawienie życia innej osoby.</p>
                 </div>
             </div>
-
-            <div class="card clickable-law" data-art="Art. 148 §2 KK" data-penalty="70" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 148 §2 KK – Zabójstwo ze szczególnym okrucieństwem</span></div>
-                    <span class="badge badge-red">70 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Pozbawienie życia połączone z intencjonalnym potęgowaniem cierpienia fizycznego lub drastycznym naruszeniem zasad humanitaryzmu.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 155 KK" data-penalty="30" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 155 KK – Nieumyślne spowodowanie śmierci</span></div>
-                    <span class="badge badge-yellow">30 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Doprowadzenie do śmierci człowieka w wyniku rażącej brawury, niezachowania ostrożności lub zignorowania przepisów bezpieczeństwa.</p>
-                </div>
-            </div>
-
+            
             <div class="card clickable-law" data-art="Art. 156/157 KK" data-penalty="35" onclick="toggleCard(this)">
                 <div class="card-header">
                     <div class="card-title"><div class="select-indicator"></div><span>Art. 156 i 157 §1 KK – Uszczerbek na zdrowiu</span></div>
                     <span class="badge badge-red">35 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Spowodowanie ciężkiego lub średniego uszczerbku na zdrowiu obywatela lub innego funkcjonariusza poprzez nieuzasadnione, bezprawne użycie siły fizycznej bądź środków przymusu bezpośredniego.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 263 §3 i §4 KK" data-penalty="40" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 263 §3 i §4 KK – Nielegalne przekazywanie i utrata uzbrojenia</span></div>
-                    <span class="badge badge-red">40 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Udostępnianie, gubienie w wyniku rażącego niedbalstwa lub celowe przekazywanie służbowej broni palnej osobom nieuprawnionym.</p>
+                    <p class="def">Spowodowanie uszczerbku na zdrowiu obywatela poprzez nieuzasadnione użycie siły fizycznej.</p>
                 </div>
             </div>
         </div>
 
+        <!-- NADUZYCIA -->
         <div id="naduzycia-i-korupcja" class="section-panel">
             <h2>💼 Nadużycia Władzy i Korupcja</h2>
             <p class="section-desc">Łamanie praw obywatelskich poprzez bezprawne używanie systemów lub przyjmowanie korzyści finansowych.</p>
@@ -588,7 +617,7 @@
                     <span class="badge badge-yellow">25 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Wykorzystanie przymusu lub uprawnień policyjnych wobec obywatela bez istnienia jakiejkolwiek podstawy faktycznej, działając na szkodę interesu publicznego lub prywatnego.</p>
+                    <p class="def">Wykorzystanie uprawnień wobec obywatela bez podstawy faktycznej.</p>
                 </div>
             </div>
 
@@ -598,75 +627,26 @@
                     <span class="badge badge-red">35 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Przyjęcie korzyści majątkowej lub osobistej (albo jej obietnicy) w zamian za odstąpienie od nałożenia kary lub zaniechanie czynności prawnych.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 229 KK" data-penalty="35" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 229 KK – Łapownictwo czynne</span></div>
-                    <span class="badge badge-red">35 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Wręczenie lub obietnica wręczenia korzyści majątkowej innemu funkcjonariuszowi w celu skłonienia go do naruszenia przepisów (np. próba przekupienia inspektora BSWP).</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 246 KK" data-penalty="40" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 246 KK – Wymuszanie zeznań (Tortury)</span></div>
-                    <span class="badge badge-red">40 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Stosowanie przemocy, groźby bezprawnej lub innego dręczenia (w tym bezprawne rażenie ŚPB) w celu uzyskania określonych oświadczeń lub wyjaśnień.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 247 KK" data-penalty="40" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 247 KK – Znęcanie się nad osobą pozbawioną wolności</span></div>
-                    <span class="badge badge-red">40 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Fizyczne lub psychiczne znęcanie się nad obywatelem prawnie zatrzymanym, przebywającym w pojeździe służbowym, areszcie lub w trakcie transportu konwojowego.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 286 KK" data-penalty="30" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 286 KK – Oszustwo i wyłudzenie</span></div>
-                    <span class="badge badge-yellow">30 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Doprowadzenie innej osoby do niekorzystnego rozporządzenia mieniem za pomocą świadomego wprowadzenia jej w błąd, nierzadko przy wykorzystaniu autorytetu munduru.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 231 §2 KK" data-penalty="45" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 231 §2 KK – Przekroczenie uprawnień dla korzyści (Zmowa)</span></div>
-                    <span class="badge badge-red">45 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Działanie na rzecz zorganizowanych struktur przestępczych, ułatwianie im unikania odpowiedzialności kosztem obowiązków służbowych.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 288 §1 KK" data-penalty="25" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 288 §1 KK – Zniszczenie lub uszkodzenie mienia służbowego</span></div>
-                    <span class="badge badge-yellow">25 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Nadużycie uprawnień lub rażące niedopełnienie obowiązków skutkujące znaczną szkodą majątkową dla formacji (np. rażąca i celowa dewastacja specjalistycznego sprzętu lub pojazdów).</p>
+                    <p class="def">Przyjęcie korzyści majątkowej w zamian za zaniechanie prawnych czynności służbowych.</p>
                 </div>
             </div>
         </div>
 
+        <!-- FALSZE I SZKODA -->
         <div id="falsze-i-szkoda" class="section-panel">
             <h2>📁 Fałszywe Oskarżenia i Szkoda Formacji</h2>
             <p class="section-desc">Działania kłamliwe, sabotaż dokumentacji oraz wycieki danych operacyjnych.</p>
             <div class="section-divider"></div>
+
+            <div class="card clickable-law" data-art="Art. 233 §1 KK" data-penalty="30" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-title"><div class="select-indicator"></div><span>Art. 233 §1 KK – Fałszywe zeznania</span></div>
+                    <span class="badge badge-yellow">30 MIESIĘCY</span>
+                </div>
+                <div class="card-body">
+                    <p class="def">Składanie zeznań niepolegających na prawdzie lub zatajanie prawdy przed organami powołanymi do ścigania, w tym przed inspektorami BSWP w trakcie przesłuchania.</p>
+                </div>
+            </div>
 
             <div class="card clickable-law" data-art="Art. 234 KK" data-penalty="30" onclick="toggleCard(this)">
                 <div class="card-header">
@@ -674,7 +654,7 @@
                     <span class="badge badge-yellow">30 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Świadome i złośliwe przypisywanie osobie zatrzymanej czynów zabronionych lub wystawianie kar za wykroczenia, których nie popełniła.</p>
+                    <p class="def">Złośliwe przypisywanie obywatelowi czynów, których nie popełnił.</p>
                 </div>
             </div>
 
@@ -684,31 +664,12 @@
                     <span class="badge badge-yellow">30 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Świadome wpisanie fałszywych danych do oficjalnej dokumentacji mającej znaczenie prawne, w tym do notatek służbowych, raportów z interwencji lub protokołów zatrzymania.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 266 §1 KK" data-penalty="35" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 266 §1 KK – Ujawnienie informacji niejawnych</span></div>
-                    <span class="badge badge-red">35 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Przekazanie osobie nieuprawnionej informacji uzyskanych w związku z wykonywaną funkcją, w tym danych ze strategicznych systemów policyjnych oraz założeń operacyjnych.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 239 §1 KK" data-penalty="40" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 239 §1 KK – Poplecznictwo / Sabotaż rejestrów</span></div>
-                    <span class="badge badge-red">40 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Pomaganie sprawcy przestępstwa w uniknięciu odpowiedzialności karnej, w szczególności poprzez niszczenie lub modyfikację twardych dowodów.</p>
+                    <p class="def">Wpisanie fałszywych danych do oficjalnych notatek lub protokołów.</p>
                 </div>
             </div>
         </div>
 
+        <!-- PRZECIWKO BSWP -->
         <div id="przeciwko-bswp" class="section-panel">
             <h2>🚨 Działania przeciwko Funkcjonariuszom BSWP</h2>
             <p class="section-desc">Ataki fizyczne, zbrojne oraz aktywne unikanie kontroli dyscyplinarnych.</p>
@@ -720,37 +681,7 @@
                     <span class="badge badge-yellow">20 MIESIĘCY</span>
                 </div>
                 <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Znieważenie, wyzywanie, obrażanie lub wulgarne odnoszenie się do pełniącego służbę inspektora BSWP podczas lub w związku z wykonywaniem przez niego obowiązków służbowych.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 222 §1 KK" data-penalty="25" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 222 §1 KK – Naruszenie nietykalności funkcjonariusza BSWP</span></div>
-                    <span class="badge badge-yellow">25 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Zastosowanie bezpośredniej przemocy fizycznej, szarpanie lub najeżdżanie pojazdem na wykonującego obowiązki inspektora BSWP.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 223 §1 KK" data-penalty="50" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 223 §1 KK – Czynna napaść z użyciem broni na patrol BSWP</span></div>
-                    <span class="badge badge-red">50 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Podjęcie bezpośrednich działań zbrojnych i użycie ostrej broni palnej przeciwko umundurowanym bądź nieoznakowanym załogom BSWP.</p>
-                </div>
-            </div>
-
-            <div class="card clickable-law" data-art="Art. 178b KK" data-penalty="25" onclick="toggleCard(this)">
-                <div class="card-header">
-                    <div class="card-title"><div class="select-indicator"></div><span>Art. 178b KK – Niezatrzymanie się do kontroli drogowej / Ucieczka</span></div>
-                    <span class="badge badge-yellow">25 MIESIĘCY</span>
-                </div>
-                <div class="card-body">
-                    <p class="def"><strong>Definicja:</strong> Odmowa wykonania prawomocnego polecenia zatrzymania pojazdu i podjęcie ucieczki przed pojazdem operacyjnym BSWP przy użyciu sygnałów uprzywilejowania.</p>
+                    <p class="def">Znieważenie, wyzywanie, obrażanie podczas czynności kontrolnych.</p>
                 </div>
             </div>
         </div>
@@ -789,13 +720,12 @@
             calculate();
         }
 
-        // Główny kalkulator logiki
+        // Kalkulator klasyczny
         function calculate() {
             const bswpName = document.getElementById('input-bswp').value.trim() || "---";
             const policemanName = document.getElementById('input-policeman').value.trim() || "---";
             const evidenceUrl = document.getElementById('input-evidence').value.trim() || "Brak";
             
-            // Środki dyscyplinarne
             const suspension = document.getElementById('select-suspension').value;
             const isDegradation = document.getElementById('check-degradation').checked;
             const isWarning = document.getElementById('check-warning').checked;
@@ -803,7 +733,6 @@
             let totalTime = 0;
             let selectedArts = [];
 
-            // Przeliczanie aktywnych kart
             const selectedCards = document.querySelectorAll('.card.selected');
             selectedCards.forEach(card => {
                 totalTime += parseInt(card.getAttribute('data-penalty')) || 0;
@@ -812,13 +741,11 @@
 
             document.getElementById('total-time').innerText = totalTime;
 
-            // Sprawdzanie czy cokolwiek wybrano
             if (selectedCards.length === 0 && !suspension && !isDegradation && !isWarning) {
                 document.getElementById('total-reason').innerText = "Wybierz parametry, aby wygenerować raport...";
                 return;
             }
 
-            // Tworzenie logiki ciągów znaków
             let discActions = [];
             if (suspension) discActions.push(suspension);
             if (isDegradation) discActions.push("Degradacja o stopień służbowy");
@@ -829,17 +756,16 @@
 
             if(!currentSignature) currentSignature = generateSignature();
 
-            // Ostateczny log raportu
             const reportText = `[Sygnatura: ${currentSignature}]\n• Funkcjonariusz BSWP: ${bswpName}\n• Zatrzymany: ${policemanName}\n\nKWALIFIKACJA PRAWNA:\n• Wyroki łączne: ${totalTime} miesięcy\n• Naruszone artykuły: ${artsString}\n• Czynności dyscyplinarne: ${discString}\n• Materiał dowodowy: ${evidenceUrl}`;
             
             document.getElementById('total-reason').innerText = reportText;
         }
 
-        // Kopiowanie do schowka
-        function copyToClipboard() {
-            const reportText = document.getElementById('total-reason').innerText;
-            if (reportText === "Wybierz parametry, aby wygenerować raport...") {
-                alert("Najpierw zaznacz odpowiednie artykuły lub sankcje z listy!");
+        // Funkcja kopiowania dla obu modułów (Kalkulator i AI)
+        function copyToClipboard(elementId) {
+            const reportText = document.getElementById(elementId).innerText;
+            if (reportText === "Wybierz parametry, aby wygenerować raport..." || reportText === "Czekam na opis..." || reportText === "Generowanie raportu...") {
+                alert("Brak gotowego raportu do skopiowania!");
                 return;
             }
 
@@ -850,7 +776,7 @@
             });
         }
 
-        // Resetowanie formularza
+        // Resetowanie formularza kalkulatora
         function clearAll() {
             document.getElementById('input-bswp').value = "";
             document.getElementById('input-policeman').value = "";
@@ -863,10 +789,57 @@
             const selectedCards = document.querySelectorAll('.card.selected');
             selectedCards.forEach(card => card.classList.remove('selected'));
             
-            // Generuje nową sygnaturę akt dla następnej sprawy
             currentSignature = generateSignature();
-            
             calculate();
+        }
+
+        // LOGIKA ASYSTENTA AI
+        function generateAIReport() {
+            const inputField = document.getElementById('ai-input');
+            const outputBox = document.getElementById('ai-output');
+            const rawText = inputField.value.trim();
+
+            if (!rawText) {
+                outputBox.innerText = "Błąd: Opisz najpierw sytuację w polu powyżej.";
+                outputBox.style.color = "var(--accent-red)";
+                return;
+            }
+
+            // Animacja ładowania
+            outputBox.style.color = "var(--text-muted)";
+            outputBox.innerText = "Sygnalizowanie do systemów centralnych... Trwa generowanie raportu...";
+
+            // Symulacja opóźnienia i działania sztucznej inteligencji
+            setTimeout(() => {
+                const date = new Date().toLocaleDateString('pl-PL');
+                if(!currentSignature) currentSignature = generateSignature();
+
+                // Formatowanie raportu
+                const generatedText = `OFICJALNY RAPORT Z CZYNNOŚCI SŁUŻBOWYCH
+Sygnatura Akt: ${currentSignature}
+Data wygenerowania: ${date}
+
+I. PODSTAWA SPORZĄDZENIA RAPORTU
+Zgłaszam, iż w toku realizacji czynności operacyjno-rozpoznawczych oraz kontrolnych, podjęto interwencję wobec funkcjonariusza. Poniżej przedstawiono zwięzły opis zaistniałego stanu faktycznego na podstawie ustaleń na miejscu zdarzenia.
+
+II. SZCZEGÓŁOWY OPIS ZDARZENIA
+Z ustaleń własnych oraz zebranego materiału dowodowego wynika, że:
+${rawText}
+
+III. WNIOSKI I KWALIFIKACJA CZYNU
+Na podstawie powyższego opisu, zachowanie funkcjonariusza wyczerpuje znamiona rażącego naruszenia dyscypliny służbowej oraz przepisów prawa powszechnego. Działania te stoją w rażącej sprzeczności z roty ślubowania policyjnego, godząc w dobre imię formacji.
+
+IV. PODJĘTE CZYNNOŚCI
+W związku z zaistniałą sytuacją zabezpieczono niezbędny materiał dowodowy z kamer nasobnych (BWC) funkcjonariuszy biorących udział w interwencji. Wobec winnego wdrożono odpowiednie procedury izolacyjne oraz środki zapobiegawcze przewidziane Kodeksem Postępowania Karnego. Akta sprawy przekazano do dalszego procedowania przez jednostkę nadrzędną BSWP.
+
+Raport wygenerowano automatycznie przez System Operacyjny BSWP.`;
+
+                outputBox.style.color = "var(--text-main)";
+                outputBox.innerText = generatedText;
+                
+                // Odświeżenie sygnatury po wygenerowaniu, żeby następny raport był inny
+                currentSignature = generateSignature();
+            }, 1200); // 1.2 sekundy opóźnienia, żeby wyglądało profesjonalnie
         }
     </script>
 </body>
