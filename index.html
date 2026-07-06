@@ -219,6 +219,8 @@
             padding: 20px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
             z-index: 100;
+            overflow-y: auto;
+            max-height: 90vh;
         }
 
         .widget-title {
@@ -243,7 +245,7 @@
             margin-bottom: 6px;
         }
 
-        .widget-input {
+        .widget-input, .widget-select {
             width: 100%;
             background-color: var(--bg-main);
             border: 1px solid var(--border-color);
@@ -255,8 +257,24 @@
             transition: border-color 0.2s;
         }
 
-        .widget-input:focus {
+        .widget-input:focus, .widget-select:focus {
             border-color: var(--accent-blue);
+        }
+
+        .widget-checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .widget-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-main);
+            cursor: pointer;
         }
 
         .widget-value-box {
@@ -267,9 +285,10 @@
             min-height: 60px;
             font-family: monospace;
             font-size: 12px;
-            word-break: break-all;
+            word-break: break-word; /* Poprawione łamanie słów */
             color: #e2e8f0;
             line-height: 1.4;
+            white-space: pre-wrap; /* Poprawne zachowanie nowych linii */
         }
 
         .total-punishment {
@@ -380,13 +399,37 @@
         </div>
 
         <div class="widget-row">
+            <div class="widget-label">🔗 Materiał dowodowy (Linki):</div>
+            <input type="text" id="input-evidence" class="widget-input" placeholder="np. nagranie z kamer nasobnych" oninput="calculate()">
+        </div>
+
+        <div class="widget-row">
+            <div class="widget-label">⚖️ Środki dyscyplinarne:</div>
+            <select id="select-suspension" class="widget-select" onchange="calculate()">
+                <option value="">-- Brak zawieszenia --</option>
+                <option value="Zawieszenie na 48 godzin">Zawieszenie na 48 godzin</option>
+                <option value="Zawieszenie na 7 dni">Zawieszenie na 7 dni</option>
+                <option value="Zawieszenie do czasu wyjaśnienia sprawy">Zawieszenie do wyjaśnienia sprawy</option>
+            </select>
+            
+            <div class="widget-checkbox-group">
+                <label class="widget-checkbox">
+                    <input type="checkbox" id="check-degradation" onchange="calculate()"> Degradacja o stopień służbowy
+                </label>
+                <label class="widget-checkbox">
+                    <input type="checkbox" id="check-warning" onchange="calculate()"> Nagana wpisana do akt osobowych
+                </label>
+            </div>
+        </div>
+
+        <div class="widget-row">
             <div class="widget-label">⏳ Łączny wymiar kary:</div>
             <div class="total-punishment"><span id="total-time">0</span> miesięcy</div>
         </div>
 
         <div class="widget-row">
             <div class="widget-label">📄 Oficjalny Raport Dyscyplinarny:</div>
-            <div class="widget-value-box" id="total-reason">Wybierz artykuły z taryfikatora...</div>
+            <div class="widget-value-box" id="total-reason">Wybierz parametry, aby wygenerować raport...</div>
         </div>
 
         <div class="btn-group">
@@ -715,6 +758,20 @@
     </div>
 
     <script>
+        // System Sygnatur Spraw
+        let currentSignature = "";
+
+        function generateSignature() {
+            const year = new Date().getFullYear();
+            const randomId = Math.floor(1000 + Math.random() * 9000);
+            return `BSWP/REG/${year}/${randomId}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentSignature = generateSignature();
+        });
+
+        // Przełączanie menu
         function switchSection(sectionId, event) {
             const panels = document.querySelectorAll('.section-panel');
             panels.forEach(panel => panel.classList.remove('active'));
@@ -725,19 +782,28 @@
             event.currentTarget.classList.add('active');
         }
 
+        // Klikanie w karty z prawem
         function toggleCard(cardElement) {
             if (cardElement.classList.contains('procedural')) return;
             cardElement.classList.toggle('selected');
             calculate();
         }
 
+        // Główny kalkulator logiki
         function calculate() {
             const bswpName = document.getElementById('input-bswp').value.trim() || "---";
             const policemanName = document.getElementById('input-policeman').value.trim() || "---";
+            const evidenceUrl = document.getElementById('input-evidence').value.trim() || "Brak";
+            
+            // Środki dyscyplinarne
+            const suspension = document.getElementById('select-suspension').value;
+            const isDegradation = document.getElementById('check-degradation').checked;
+            const isWarning = document.getElementById('check-warning').checked;
             
             let totalTime = 0;
             let selectedArts = [];
 
+            // Przeliczanie aktywnych kart
             const selectedCards = document.querySelectorAll('.card.selected');
             selectedCards.forEach(card => {
                 totalTime += parseInt(card.getAttribute('data-penalty')) || 0;
@@ -746,19 +812,34 @@
 
             document.getElementById('total-time').innerText = totalTime;
 
-            if (selectedCards.length === 0) {
-                document.getElementById('total-reason').innerText = "Wybierz artykuły z taryfikatora...";
+            // Sprawdzanie czy cokolwiek wybrano
+            if (selectedCards.length === 0 && !suspension && !isDegradation && !isWarning) {
+                document.getElementById('total-reason').innerText = "Wybierz parametry, aby wygenerować raport...";
                 return;
             }
 
-            // Wygenerowany raport używający poprawnego formatu "Funkcjonariusz BSWP"
-            document.getElementById('total-reason').innerText = `[Funkcjonariusz BSWP: ${bswpName} | Zatrzymany: ${policemanName}] Łączny wymiar kary: ${totalTime} miesięcy | Czyny: ${selectedArts.join(', ')}`;
+            // Tworzenie logiki ciągów znaków
+            let discActions = [];
+            if (suspension) discActions.push(suspension);
+            if (isDegradation) discActions.push("Degradacja o stopień służbowy");
+            if (isWarning) discActions.push("Nagana wpisana do akt");
+            
+            let discString = discActions.length > 0 ? discActions.join(', ') : "Brak";
+            let artsString = selectedArts.length > 0 ? selectedArts.join(', ') : "Brak";
+
+            if(!currentSignature) currentSignature = generateSignature();
+
+            // Ostateczny log raportu
+            const reportText = `[Sygnatura: ${currentSignature}]\n• Funkcjonariusz BSWP: ${bswpName}\n• Zatrzymany: ${policemanName}\n\nKWALIFIKACJA PRAWNA:\n• Wyroki łączne: ${totalTime} miesięcy\n• Naruszone artykuły: ${artsString}\n• Czynności dyscyplinarne: ${discString}\n• Materiał dowodowy: ${evidenceUrl}`;
+            
+            document.getElementById('total-reason').innerText = reportText;
         }
 
+        // Kopiowanie do schowka
         function copyToClipboard() {
             const reportText = document.getElementById('total-reason').innerText;
-            if (reportText === "Wybierz artykuły z taryfikatora...") {
-                alert("Najpierw zaznacz odpowiednie artykuły z listy!");
+            if (reportText === "Wybierz parametry, aby wygenerować raport...") {
+                alert("Najpierw zaznacz odpowiednie artykuły lub sankcje z listy!");
                 return;
             }
 
@@ -769,12 +850,21 @@
             });
         }
 
+        // Resetowanie formularza
         function clearAll() {
             document.getElementById('input-bswp').value = "";
             document.getElementById('input-policeman').value = "";
+            document.getElementById('input-evidence').value = "";
+            
+            document.getElementById('select-suspension').value = "";
+            document.getElementById('check-degradation').checked = false;
+            document.getElementById('check-warning').checked = false;
             
             const selectedCards = document.querySelectorAll('.card.selected');
             selectedCards.forEach(card => card.classList.remove('selected'));
+            
+            // Generuje nową sygnaturę akt dla następnej sprawy
+            currentSignature = generateSignature();
             
             calculate();
         }
